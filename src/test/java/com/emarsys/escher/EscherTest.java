@@ -73,6 +73,31 @@ public class EscherTest extends TestBase {
 
 
     @Test
+    public void testAuthenticateThrowsEscherExceptionWhenKeyDbIsNull() throws Exception {
+        List<EscherRequest.Header> headers = Arrays.asList(
+                new EscherRequest.Header("X-Ems-Date", "20110909T233600Z"),
+                new EscherRequest.Header("X-Ems-Auth", "EMS-HMAC-SHA256 Credential=AKIDEXAMPLE/20110909/us-east-1/iam/aws4_request, SignedHeaders=content-type;host;x-ems-date, Signature=f36c21c6e16a71a6e8dc56673ad6354aeef49c577a22fd58a190b5fcf8891dbd"),
+                new EscherRequest.Header("Content-Type", "application/x-www-form-urlencoded; charset=utf-8"),
+                new EscherRequest.Header("Host", "iam.amazonaws.com")
+        );
+        EscherRequest request = new EscherRequestImpl("POST", new URI("http://iam.amazonaws.com/"), headers, "Action=ListUsers&Version=2010-05-08");
+
+        escher.setAlgoPrefix("EMS")
+                .setVendorKey("EMS")
+                .setAuthHeaderName("X-Ems-Auth")
+                .setDateHeaderName("X-Ems-Date");
+
+        try {
+            escher.authenticate(request, null);
+
+            fail("exception should have been thrown");
+        } catch (EscherException e) {
+            assertThat(e.getMessage(), is("Invalid Escher key"));
+        }
+    }
+
+
+    @Test
     public void testAuthenticatePresignedUrl() throws Exception {
         clock.setInstant(createInstant(2011, 5, 11, 12, 0, 0));
         Escher escher = new Escher("us-east-1/host/aws4_request", clock)
