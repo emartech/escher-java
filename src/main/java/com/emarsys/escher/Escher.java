@@ -127,7 +127,7 @@ public class Escher {
 
 
     private String retrieveSecret(Map<String, String> keyDb, String accessKeyId) throws EscherException {
-        String secret = keyDb.get(accessKeyId);
+        String secret = keyDb == null ? null : keyDb.get(accessKeyId);
 
         if (secret == null) {
             throw new EscherException("Invalid Escher key");
